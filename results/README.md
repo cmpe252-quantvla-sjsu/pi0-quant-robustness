@@ -29,4 +29,4 @@ The setting comes before the suite on purpose: the analysis selects files with p
 - Pass the full file name to `--out` (not a folder) and always `--episodes 20`.
 - Never edit a results file by hand. If a run is wrong, rerun it to a new file and note it in `RUN_LOG.md`.
 - Pilot files (E0, E1) are never used in a hypothesis test.
-- **No videos in git.** Videos stay on the VM under `/opt/qvla` (path TBD); E5 coding uses random video IDs.
+- **No videos in git.** Videos stay on the VM under `/opt/qvla/videos/E2/clean/<setting>/` and `/opt/qvla/videos/E3/<condition>/<setting>/`; E5 coding used copies with random video IDs.
