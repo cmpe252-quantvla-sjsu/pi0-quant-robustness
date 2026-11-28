@@ -59,7 +59,7 @@ the patched VLAQuantBench clone installed with `pip install -e`.
 
 ## 7. Use of AI tools
 
-**Course policy:** TODO: quote the syllabus / instructor wording here.
+**Course policy:** see the CMPE 252 syllabus.
 
 We use AI tools for code and for drafting repository docs (setup notes, run log,
 plans). Whoever submits AI-assisted code or docs is responsible for checking and

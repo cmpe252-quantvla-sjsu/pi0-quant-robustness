@@ -9,7 +9,34 @@ Amina Akhtar · Smitha Soman
 
 VLAQuantBench's released logs show that quantizing only π0's vision encoder to 4 bits costs about 1.5 points of task success on clean LIBERO-Spatial (78.0% → 76.5%). Clean benchmarks control lighting, backgrounds and object layout, though, and a real robot doesn't get that luxury. We ask whether that small clean loss stays small when the scene changes.
 
-We run one released π0 checkpoint in full precision (BF16) and under a few pre-specified quantization settings, on clean LIBERO and on LIBERO-Plus scenes with changed lighting, backgrounds and object layouts. Language rewrites serve as a non-visual comparison. All settings within a condition run the same matched episodes. No training is involved.
+We run one released π0 checkpoint in full precision (BF16) and under a few pre-specified quantization settings, on clean LIBERO and on LIBERO-Plus scenes with changed lighting, backgrounds and object layouts. Language rewrites were planned as a non-visual comparison but dropped at the design freeze (see H3). All settings within a condition run the same matched episodes. No training is involved.
+
+## Results
+
+All core runs (E2, E3) finished on Nov 9 on one machine and one pinned environment; the
+experiment freeze was Nov 20. Full numbers: [`analysis/qrp.md`](analysis/qrp.md),
+[`analysis/mixed_model.md`](analysis/mixed_model.md), [`results/E5/E5_report.md`](results/E5/E5_report.md).
+
+- **H1 (primary): no practically important penalty.** Pooled visual QRP for VE-W4 is
+  **+0.9 points, 95% CI [−1.4, +3.2]**: the interval includes 0 and stays below +5. Both
+  sensitivity schemes agree (two-stage bootstrap [−2.1, +3.8]; fully covered tasks only
+  [−1.2, +3.6]), and an independent reproduction from the raw files gave identical numbers.
+- **Per shift (VE-W4):** lighting +1.2 [−1.0, +3.3], background −0.2 [−4.3, +3.8],
+  layout +1.8 [−0.3, +4.2].
+- **H2 (whole-model W4): inconclusive.** Pooled QRP +2.6 [−1.1, +6.1]; the interval
+  reaches past +5. W8 behaves like a control: −0.2 [−2.4, +1.9].
+- **Secondary tests:** Holm-corrected over 4 tests, none rejected (smallest p = 0.11).
+- **Log-odds check (mixed-effects model, proposal Eq. 7):** VE-W4 interaction
+  −0.61 [−1.98, +0.77], the same direction as the QRP; no interval excludes 0 for any setting
+  or shift, and a conditional logistic regression with matched pairs as strata agrees.
+- **E5 failure modes (descriptive):** blinded coding of 166 videos from 174 discordant pairs,
+  Cohen's κ = 0.76 on 30 shared videos. Perception-type failures (wrong object, never reached)
+  are rare for every setting. Under shift, VE-W4's own failures are mostly placement errors
+  (13 of 20), while BF16's failures in the same pairs spread over grasp, slip and placement
+  (PLACE_MISS 2 of 13); on clean scenes the two look alike.
+
+**Scope:** one π0 checkpoint, simulated round-to-nearest weight quantization, three simulated
+visual shifts; accuracy only, no latency or memory.
 
 ## The main measure: Quantization Robustness Penalty (QRP)
 
@@ -33,7 +60,7 @@ QRP > 0 means quantization hurts more under shift `p` than on clean scenes. The 
 
 - **H1 (primary):** VE-W4 has a positive pooled QRP across the three visual shifts.
 - **H2:** Whole-model W4 has a positive pooled QRP.
-- **H3:** VE-W4's QRP is larger for visual shifts than for language rewrites.
+- **H3:** VE-W4's QRP is larger for visual shifts than for language rewrites. *Dropped at the design freeze: BF16 reached only 16.7% on the language rewrites (E1), so E4 was not run.*
 
 ## Precision settings
 
@@ -51,16 +78,16 @@ W4 is asymmetric per-group RTN (group size 128); W8 is symmetric per-channel. On
 
 ## Experiments
 
-| ID | What | Episodes | Owner |
-|---|---|---|---|
-| E0 | Harness validation in VLAQuantBench's original env: BF16 + no-op on clean Spatial. **Done, PASS** (E0a 76.0% vs 78.0% published; E0b no-op at chance level) | 1,100 | Smitha (E0a), Amina (E0b) |
-| E1 | Final-env checks incl. a BF16 rerun for the chance level, difficulty calibration, discordance, power update | ~1,350 | Both |
-| E2 | Clean grid: 4 settings × Spatial/Object/Goal | 2,400 | Amina |
-| E3 | Visual-shift grid: lighting, background, layout | 3,000 | Smitha |
-| E4 | Language-rewrite contrast | 900 | Amina |
-| E5 | Blinded failure-mode coding (required) | analysis | Both |
-| E6 | Same-observation action replay (optional) | replay only | whoever has capacity |
-| E7 | AH-W4 and/or VE-W2 (optional) | ≤3,000 | whoever has capacity |
+| ID | What | Episodes | Owner | Status |
+|---|---|---|---|---|
+| E0 | Harness validation in VLAQuantBench's original env: BF16 + no-op on clean Spatial (E0a 76.0% vs 78.0% published; E0b no-op at chance level) | 1,100 | Smitha (E0a), Amina (E0b) | Done (PASS) |
+| E1 | Final-env checks incl. a BF16 rerun for the chance level, difficulty calibration, discordance, power update | ~1,350 | Both | Done; levels frozen Nov 8 |
+| E2 | Clean grid: 4 settings × Spatial/Object/Goal | 2,400 | Amina | Done (Nov 9) |
+| E3 | Visual-shift grid: lighting, background, layout | 3,000 | Smitha (lighting, background), Amina (layout) | Done (Nov 9) |
+| E4 | Language-rewrite contrast | 900 | Amina | Not run (language dropped, see H3) |
+| E5 | Blinded failure-mode coding (required) | analysis | Both | Done (κ = 0.76) |
+| E6 | Same-observation action replay (optional) | replay only | whoever has capacity | Not run (decided Nov 13) |
+| E7 | AH-W4 and/or VE-W2 (optional) | ≤3,000 | whoever has capacity | Not run (decided Nov 13) |
 
 E0 and E1 are pilots and are excluded from all hypothesis tests. The step-by-step runbook is in [`docs/EXPERIMENT_PLAN.md`](docs/EXPERIMENT_PLAN.md).
 
@@ -85,9 +112,9 @@ pi0-quant-robustness/
 ├── patches/vlaquantbench/     ← our 3 patches: NOOP preset, episode seeds, runs/ output folder
 ├── quantvla/                  ← our code: LIBERO-Plus runner, CLI wrapper
 ├── tests/                     ← pytest for the patches' behaviour and our scripts
-├── scripts/                   ← sampling, validation, flattening, QRP bootstrap, mixed model
-├── analysis/                  ← notebooks and figures for the report
-└── results/                   ← per-episode JSONL (git), videos (NOT in git)
+├── scripts/                   ← sampling, validation, QRP bootstrap, mixed-model data, E5 videos
+├── analysis/                  ← QRP and mixed-effects outputs (regenerated by scripts)
+└── results/                   ← per-episode JSONL and E5 coding results (git), videos (NOT in git)
 ```
 
 ## What we build on
@@ -101,7 +128,7 @@ pi0-quant-robustness/
 | [`lerobot/pi0_libero_finetuned_v044`](https://huggingface.co/lerobot/pi0_libero_finetuned_v044) | Gemma terms | The policy under study |
 | MuJoCo 3.3.2, robosuite 1.4.0 | Apache 2.0, MIT | Simulation |
 
-Our additions: a **LIBERO-Plus benchmark class**, three small **VLAQuantBench patches** (a no-op control preset, history-independent episode seeds, a separate `runs/` output folder), and the **QRP analysis and parity-check scripts**.
+Our additions: a **LIBERO-Plus variant sampler and benchmark runner**, three small **VLAQuantBench patches** (a no-op control preset, history-independent episode seeds, a separate `runs/` output folder), the **QRP bootstrap and parity-check scripts**, the **mixed-effects sensitivity model**, and the **blinded E5 video tool** (sample, merge, κ, report).
 
 ## Ground rules (short version; details in CONTRIBUTING.md)
 
@@ -113,19 +140,17 @@ Our additions: a **LIBERO-Plus benchmark class**, three small **VLAQuantBench pa
 
 ## Timeline
 
-Revised Oct 29; we are about a week behind the proposal's Table 4.
-
 | Dates | Milestone | Owner |
 |---|---|---|
-| Oct 29 | E0a: BF16 reproduces the published baseline ✓ | Smitha |
-| Oct 30 | E0b: no-op parity check ✓ | Amina |
-| ~Nov 3 | Variant sampler + LIBERO-Plus runner | Smitha |
-| Nov 4–6 | Environment B + E1 pilot (**Nov 4 checkpoint**: cut scope if env B isn't working) | Both |
-| ~Nov 7 | **Design freeze** (`configs/frozen_design.yaml`, tag `design-freeze`) | Both |
-| Nov 8–18 | Core runs: clean + language (Amina), lighting / background / layout (Smitha) | Both |
-| Nov 15–20 | Blinded failure coding; optional replay/settings; **experiment freeze Nov 20** | Both |
-| Nov 21–Dec 5 | Analysis and report writing | Both |
-| Dec 9 / Dec 16 | Final presentation / final report | Both |
+| Oct 29–30 | E0: harness validation (BF16 reproduces the published baseline; no-op parity) ✓ | Smitha (E0a), Amina (E0b) |
+| Nov 3–6 | Variant sampler, LIBERO-Plus runner, environment B, E1 pilots ✓ | Both |
+| Nov 8 | **Design freeze** (`configs/frozen_design.yaml`, tag `design-freeze`) ✓ | Both |
+| Nov 8–9 | Core runs: clean + layout (Amina), lighting + background (Smitha) ✓ | Both |
+| Nov 12–13 | A1: QRP analysis (Amina) and independent reproduction (Smitha) ✓ | Both |
+| Nov 20 | Experiment freeze ✓ | Both |
+| Nov 23 | E5 codebook frozen (#18), sample drawn ✓ | Amina (codebook), Smitha (sample) |
+| Nov 23–26 | E5 blinded coding, κ, report (✓); A2 mixed-effects model (✓) | Both |
+| Dec | Final presentation and final report (Dec 16) | Both |
 
 ## Citation of the main tools
 
