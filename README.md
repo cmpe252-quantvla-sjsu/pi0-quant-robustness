@@ -83,7 +83,7 @@ W4 is asymmetric per-group RTN (group size 128); W8 is symmetric per-channel. On
 | E0 | Harness validation in VLAQuantBench's original env: BF16 + no-op on clean Spatial (E0a 76.0% vs 78.0% published; E0b no-op at chance level) | 1,100 | Smitha (E0a), Amina (E0b) | Done (PASS) |
 | E1 | Final-env checks incl. a BF16 rerun for the chance level, difficulty calibration, discordance, power update | ~1,350 | Both | Done; levels frozen Nov 8 |
 | E2 | Clean grid: 4 settings × Spatial/Object/Goal | 2,400 | Amina | Done (Nov 9) |
-| E3 | Visual-shift grid: lighting, background, layout | 3,000 | Smitha (lighting, background), Amina (layout) | Done (Nov 9) |
+| E3 | Visual-shift grid: lighting, background, layout | 3,060 | Smitha (lighting, background), Amina (layout) | Done (Nov 9) |
 | E4 | Language-rewrite contrast | 900 | Amina | Not run (language dropped, see H3) |
 | E5 | Blinded failure-mode coding (required) | analysis | Both | Done (κ = 0.76) |
 | E6 | Same-observation action replay (optional) | replay only | whoever has capacity | Not run (decided Nov 13) |
@@ -128,7 +128,7 @@ pi0-quant-robustness/
 | [`lerobot/pi0_libero_finetuned_v044`](https://huggingface.co/lerobot/pi0_libero_finetuned_v044) | Gemma terms | The policy under study |
 | MuJoCo 3.3.2, robosuite 1.4.0 | Apache 2.0, MIT | Simulation |
 
-Our additions: a **LIBERO-Plus variant sampler and benchmark runner**, three small **VLAQuantBench patches** (a no-op control preset, history-independent episode seeds, a separate `runs/` output folder), the **QRP bootstrap and parity-check scripts**, the **mixed-effects sensitivity model**, and the **blinded E5 video tool** (sample, merge, κ, report).
+Our additions: a **LIBERO-Plus variant sampler and benchmark runner**, three small **VLAQuantBench patches** (a no-op control preset, history-independent episode seeds, a separate `runs/` output folder), the **QRP bootstrap and parity-check scripts**, the **mixed-effects sensitivity model**, the **E5 failure codebook** ([`docs/FAILURE_CODEBOOK.md`](docs/FAILURE_CODEBOOK.md)), and the **blinded E5 video tool** (sample, merge, κ, report).
 
 ## Ground rules (short version; details in CONTRIBUTING.md)
 
@@ -150,7 +150,7 @@ Our additions: a **LIBERO-Plus variant sampler and benchmark runner**, three sma
 | Nov 20 | Experiment freeze ✓ | Both |
 | Nov 23 | E5 codebook frozen (#18), sample drawn ✓ | Amina (codebook), Smitha (sample) |
 | Nov 23–26 | E5 blinded coding, κ, report (✓); A2 mixed-effects model (✓) | Both |
-| Dec | Final presentation and final report (Dec 16) | Both |
+| Dec 9 / Dec 16 | Oral exam with a 3-minute project summary / final report | Both |
 
 ## Citation of the main tools
 
